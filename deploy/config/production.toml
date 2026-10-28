@@ -1,0 +1,18 @@
+# Proposed port: confirm it is unused before installation.
+mode = "production"
+listen = "127.0.0.1:18080"
+public_origin = "https://monitor.gabry.win"
+trusted_proxy = "127.0.0.1"
+state_dir = "/var/lib/minimalmonitor"
+# Provision a 0600 file owned by minimalmonitor before uncommenting:
+# telegram_token_file = "/etc/minimalmonitor/secrets/telegram-token"
+
+[[destination_rules]]
+cidr = "192.168.1.0/24"
+all_tcp_ports = true
+ping = true
+
+[[destination_rules]]
+cidr = "10.172.73.1/32"
+all_tcp_ports = true
+ping = true

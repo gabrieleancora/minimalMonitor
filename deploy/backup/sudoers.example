@@ -1,0 +1,3 @@
+# Validate using visudo -cf before installing as root:root 0440.
+# Dedicated mm-backup account; never grant a shell, cp, sqlite or arbitrary args.
+mm-backup ALL=(minimalmonitor) NOPASSWD: /usr/bin/cat /var/lib/minimalmonitor/recovery.db

@@ -3,3 +3,6 @@ validation/wp01/*.sh text eol=lf
 validation/wp02/*.sh text eol=lf
 validation/wp03/*.sh text eol=lf
 validation/wp05/*.sh text eol=lf
+
+validation/wp06/*.sh text eol=lf
+deploy/**/*.sh text eol=lf

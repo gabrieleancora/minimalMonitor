@@ -1,0 +1,53 @@
+[Unit]
+Description=minimalMonitor
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=minimalmonitor
+Group=minimalmonitor
+UMask=0077
+StateDirectory=minimalmonitor
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/minimalmonitor
+ExecStartPre=/opt/minimalmonitor/current/minimalmonitor check-config /etc/minimalmonitor/config.toml
+ExecStart=/opt/minimalmonitor/current/minimalmonitor serve /etc/minimalmonitor/config.toml
+Restart=on-failure
+RestartSec=15s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+MemoryAccounting=yes
+MemoryHigh=96M
+MemoryMax=128M
+MemorySwapMax=0
+TasksMax=32
+LimitNOFILE=256
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/minimalmonitor
+# Namespace limits are isolated from the owner's shared journal.
+LogNamespace=minimalmonitor
+LogRateLimitIntervalSec=60s
+LogRateLimitBurst=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

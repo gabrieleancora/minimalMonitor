@@ -178,3 +178,16 @@ operator trust boundary, not proof of external-client identity by itself.
 - Run as a dedicated non-root user. Restrict writes to state/runtime directories. Use no-new-privileges, restrictive umask, filesystem protections and a restart policy compatible with the installed systemd version. Review sandbox controls against DNS, certificate reads and ping before enabling them.
 - Prefer Linux ICMP datagram sockets authorized for the service group through `ping_group_range`. Do not broadly enable all groups, give the main service root, or grant raw-socket capabilities without a separately reviewed design. Missing permission is a visible setup fault.
 - Preserve current firewall, Nginx sites and WireGuard routing; apply only reviewed integration changes. No automated network scanning or destructive penetration testing.
+
+## WP-06 integration artifacts (2026-10-26)
+
+The [operator runbook](../../deploy/README.md) supplies dedicated Nginx limits
+(4 MiB zones, 16 aggregate and 10 per-client concurrent requests), trusted
+loopback forwarding, health exclusion, a no-capability service template and
+fixed service-GID ping proposal. Safe application diagnostics use a bounded
+private journal namespace; monitor request/error logs are disabled to avoid
+raw request/URI leakage and flood growth. This affects only the new vhost.
+Offline recovery retains the shared lock, exact-schema validation and session
+revocation. See [WP-06 evidence](../agents/reports/WP-06.md) for tested scope and
+open full-sandbox/host resource/integration gates; no production settings were
+applied. NAS keys, token and actual endpoint inputs remain out of source.

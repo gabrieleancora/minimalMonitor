@@ -1,6 +1,7 @@
 mod migrations;
 pub mod monitoring;
 pub mod notifications;
+pub mod recovery;
 pub mod security;
 
 use rusqlite::Connection;
@@ -214,6 +215,13 @@ fn enqueue(tx: &SyncSender<Work>, command: Command) -> Result<()> {
 }
 
 fn open(root: &Path) -> Result<Connection> {
+    if root
+        .join("restore-in-progress")
+        .try_exists()
+        .map_err(|_| Error::Io)?
+    {
+        return Err(Error::Conflict);
+    }
     if fs2::available_space(root).map_err(|_| Error::Io)? < WRITE_FREE_BYTES
         || migrations::file_bytes(&root.join("monitor.db"))? > DATABASE_BYTES
     {

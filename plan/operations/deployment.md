@@ -1,6 +1,6 @@
 # Deployment, upgrades and recovery
 
-This document specifies future operator deliverables. It does not install software, change Nginx/WireGuard, create service units, or provision secrets.
+This document specifies the deployment contract. WP-06 supplies reviewable service/proxy/recovery artifacts and scoped tests under `deploy`; applying them to production requires an explicit assignment. See the implemented operator contract below.
 
 ## Existing environment and required inputs
 
@@ -73,3 +73,66 @@ Binary rollback is safe only if the old binary supports the current database sch
 ## Operational checks
 
 The dashboard should expose last scheduler progress, persistence health, retention window, disk pressure, alert backlog/failure and version. Local health checks must not label target outages as process failure. Add an independent external watchdog for the monitor when practical; shared-host or WireGuard failure domains remain visible limitations. Provider DDoS mitigation complements local limits; setting up a new external protection service is outside this planning task.
+
+## WP-06 implemented operator contract (2026-10-26)
+
+The earlier future-deliverable wording describes the specification baseline.
+WP-06 now supplies [tested preparation and an operator runbook](../../deploy/README.md)
+and [evidence](../agents/reports/WP-06.md); no production changes were applied.
+D-26 records implementation details and the [fresh read-only environment](production-environment.md#read-only-wp-06-inspection-2026-10-26).
+
+The supported snapshot mechanism is explicitly **offline**: stop service, run
+`minimalmonitor backup CONFIG` under the service identity, then restart and check
+readiness even on failure. Every CLI uses the persistent owner lock. A completed
+standalone `recovery.db` is private, immutable until deliberately retired, and
+NAS-readable through a forced fixed-file command only. No live backup API or
+competing DB reader bypass is introduced. Existing recovery or migration snapshots
+block another snapshot; do not auto-delete a recovery point to permit upgrade.
+
+`minimalmonitor restore CONFIG` requires a checked snapshot of this release's
+exact schema, a conservative disk preflight, private staging and exclusive
+ownership. It clears sessions, preserves damaged main/sidecars and retains
+notification cooldown/history. A durable interruption marker blocks startup;
+ambiguous interrupted-file sets require explicit operator recovery, not automatic
+marker deletion. Full-size recovery may need verified off-host collection and
+local retirement of damaged evidence before satisfying the unchanged reserve.
+Use a temporary private recovery config pointing at the same state directory
+with the optional token field omitted if the token file is unavailable; no sender
+runs in recovery commands. Never put the token in arguments or config text.
+
+Proposed port 18080 was observed unused. Nginx monitor-only zone reservation is
+4 MiB; vhost request/error logs are disabled to bound growth and prevent raw URI
+leaks, with safe app diagnostics in a separate bounded journal namespace. No
+shared journald/Nginx limits or WireGuard routes are changed. Namespace journal
+metadata/current-file overshoot must still be measured within the 64 MiB total.
+
+The full production unit's filesystem sandbox remains unverified at runtime:
+Debian rootless nesting returns 226/NAMESPACE. A test-only override measured
+limited lifecycle/resources; it is not part of deployment. Retain production
+hardening and require target-kernel verification under an explicit assignment.
+
+### WP06-R1: explicit continuation after interrupted replacement (2026-10-27)
+
+The corrected supported command is `minimalmonitor restore-resume CONFIG`; follow
+the executable [operator procedure](../../deploy/README.md#resume-an-interrupted-replacement-wp06-r1).
+Ordinary `restore` and startup continue to reject the marker. The resume command
+itself is the only persistent owner-lock holder; any external evidence-export
+lock must be released before invoking it. There is no child CLI/lock handoff.
+
+A ready stage is consumed only after each original main/sidecar component has
+been durably moved to its matching damaged filename. Resume finishes remaining
+moves or verifies an already installed main; it never opens a fractured original
+SQLite set. Candidates must be compatible standalone DELETE-journal files with
+zero restored sessions. New markers contain a private 32-byte SHA256; an exact
+match is required. Legacy empty markers retain the private protocol layout checks
+but have no fingerprint; unexplained manual edits/loss require investigation.
+
+Every resume counts all retained files plus future installed-main/WAL growth,
+preserving the unchanged reserve/2 GiB limit. It makes no new DB copy and no
+original/snapshot cleanup. It closes verification handles and flushes the ready
+main/directory before removing the marker. Failed validation, ambiguity or budget
+admission leaves startup blocked. Retain and verify the full evidence set off-host
+before any later deliberate original/staging cleanup. See the correction evidence
+in [WP-06](../agents/reports/WP-06.md#wp06-r1-correction-2026-10-27). Independent
+[re-review](../agents/reports/WP-06-review.md#re-review-and-closure-2026-10-27) closes
+WP06-R1 and accepts scoped preparation; production acceptance remains open.

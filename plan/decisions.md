@@ -1,6 +1,6 @@
 # Decisions and open questions
 
-Updated: 2026-10-18. "Proposed" is a planning baseline, not owner approval or a benchmark result.
+Updated: 2026-10-27. "Proposed" is a planning baseline, not owner approval or a benchmark result.
 
 ## Decision register
 
@@ -271,6 +271,41 @@ full requested window, existing explicit-window behavior, 90-day retention,
 300-bucket and response-size bounds. See the [correction report](agents/reports/WP-05.md#wp05-r1r2r3-corrections-2026-10-18).
 Independent re-review closed the three findings on 2026-10-20; the initial findings are retained as history.
 
+## D-26: WP-06 deployment preparation (2026-10-26)
+
+Review status 2026-10-27: [independent re-review](agents/reports/WP-06-review.md#re-review-and-closure-2026-10-27) closes WP06-R1 and accepts WP-06 for scoped preparation handoff. The offline snapshot decision and production gates are unchanged; WP-07 remains separately assignable.
+
+Owner-assigned DevOps scope includes preparation/testing and read-only production
+inspection, not production mutation. [The runbook](../deploy/README.md) now
+implements D-14/D-20 with a Debian 12 Rust 1.98.1 builder away from production,
+glibc requirement inspection, package hashes/source inventory and local CI.
+The owner explicitly chose local CI and no GitHub Actions after automatic
+review rejected hosted source/artifact transfer. No external upload is configured.
+
+Implementation choice within the existing ownership contract: offline `backup`
+and `restore` share `state_dir/owner.lock`; no live backup API is added. Brief
+scheduled downtime is explicit unknown coverage. One immutable published
+`recovery.db` snapshot is staged incrementally with SQLite, flushed and verified.
+An existing recovery or migration snapshot blocks another backup/migration.
+Restore requires exact schema, revokes sessions, preserves damaged DB/sidecars,
+and blocks startup after interruption via a durable marker. Its transient copy
+is counted without spending the 800 MiB safety reserve; large sets may require
+verified off-host collection and deliberate local retirement before recovery.
+No confirmed resource/retention limit changes; failed preflight remains a failure.
+
+Proposed backend port is 18080 (observed unused), subject to deployment-time
+recheck. Dedicated Nginx zones reserve 4 MiB. Monitor request/error logs are
+disabled to prevent sensitive-URI/flood growth; safe app diagnostics use a private
+bounded systemd journal namespace. Existing shared journals/sites/limits stay
+unchanged. Narrow service-GID ping remains required: production is currently
+`1 0`, not enabled. No raw capability or broad grant was substituted.
+
+Debian container runtime/proxy/recovery evidence is real Debian userspace on the
+Fedora kernel. The full systemd filesystem sandbox fails in nested rootless
+namespaces; it is retained in the production template. A separately labeled lab
+override supports limited lifecycle/resource measurements, not a full-unit pass.
+See [WP-06](agents/reports/WP-06.md) and [acceptance](validation/acceptance.md#wp-06-deployment-preparation-evidence).
+
 ## Tradeoffs to preserve
 
 - Small browser JavaScript is compatible with a Rust backend; a Rust/WASM frontend adds complexity without proving lower host RAM use.
@@ -279,3 +314,20 @@ Independent re-review closed the three findings on 2026-10-20; the initial findi
 - Application bounds protect limited RAM; a reverse proxy and firewall cannot replace secure login, authorization, or outbound-target validation.
 - Rate limits mitigate some request abuse; upstream mitigation is required when attack traffic saturates the host's network link.
 - More frequent checks and longer history consume resources; validation must reject unschedulable combinations rather than silently degrading.
+
+### D-26 WP06-R1 correction supplied (2026-10-27)
+
+The correction adds explicit offline `restore-resume` rather than weakening
+startup or ordinary restore. One native StateOwner guard spans all checks and
+replacement steps. A prepared candidate is verified as standalone/current-schema
+with sessions already revoked; newly written markers bind it with SHA256. The
+original empty-marker format is supported for known private protocol layouts.
+All original components are retained with their suffix associations, each rename
+is flushed, and interrupted resume may continue again. No extra snapshot copy or
+automatic evidence deletion is introduced; complete-state/future-growth/reserve
+forecasting is retained. The [runbook](../deploy/README.md#resume-an-interrupted-replacement-wp06-r1)
+now states executable commands, exclusive ownership and each expected artifact
+layout. The independent finding/history is preserved in the [review](agents/reports/WP-06-review.md);
+correction implementation/evidence is in [WP-06](agents/reports/WP-06.md#wp06-r1-correction-2026-10-27).
+Independent re-review closes WP06-R1 and accepts scoped preparation. No production
+assignment or WP-07 was started.

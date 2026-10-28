@@ -84,3 +84,39 @@ port/ping permissions, topology, dashboard origin, internal TLS and Telegram
 destination type. D-19 defines faster confirmation checks; D-21 requires a
 bounded all-TCP grant representation beyond the completed WP-02 interface.
 These are next-package contracts, not completed code or deployment approval.
+
+## Read-only WP-06 inspection (2026-10-26)
+
+The owner authorized inspection, not installation/reload/network/service changes.
+SSH host-key mismatch was stopped before authentication; the owner independently
+confirmed the production fingerprint and strict pinning was retained. No private
+key/token or full proxy/WireGuard configuration was collected in the report.
+
+| Item | Fresh observation |
+| --- | --- |
+| Distribution / libc / service manager | Debian 12 x86_64, glibc 2.36, systemd 252.39 |
+| Kernel | 6.1.0-53-cloud-amd64 (routine baseline patch revision, not a libc/platform change) |
+| RAM / swap | 900,050,944 bytes total; no swap |
+| Available RAM | Initial 95,834,112 bytes (91.4 MiB); six two-second samples 102,539,264–104,615,936 bytes (97.8–99.8 MiB) |
+| Filesystem available | 2,559,205,376 bytes on the shared ext4 root; /opt and /var/lib share it |
+| Nginx | 1.22.1, active; existing master+worker summed RSS 14,800 KiB (baseline only) |
+| Candidate backend | No listener observed on TCP 18080; recheck at deployment |
+| Ping policy | `net.ipv4.ping_group_range = 1 0`, datagram permission disabled |
+| WireGuard | Both D-21 ranges present in wg0 AllowedIPs; selected route lookups use wg0 |
+| Resolver path | `/etc/resolv.conf` resolves to systemd-resolved's resolv.conf; configured nameservers observed; no specific private target name supplied/tested |
+| Dashboard TLS | Existing wildcard `*.gabry.win` certificate covers monitor.gabry.win, valid 2026-09-09 to 2026-12-08 |
+| Renewal | No certbot/acme timer matched the limited query; cron/custom renewal remains unverified |
+| Vhost | No existing exact monitor.gabry.win server_name in inspected enabled-site files |
+
+Six low-volume local TLS HEAD canaries returned 404, unavailable/TLS mismatch,
+302, 404, 200, 200. These are baseline statuses, not six healthy sites; preserve
+and investigate the pre-existing unavailable canary before attributing changes.
+No production reload or after-change regression was performed.
+
+The short Debian lab measurement and Nginx overhead are in [WP-06](../agents/reports/WP-06.md).
+They do not qualify the current host's normal-load margin or replace WP-07. The
+128 MiB service maximum plus proxy overhead and operating margin does not fit
+this snapshot; a small short-run peak is not sustained/retained-history proof.
+Production deployment remains blocked pending complete resource evidence and
+reconciliation of actual headroom, narrow ping permission, full service sandbox,
+renewal, named private endpoint/DNS, live Telegram and NAS inputs/rehearsal.

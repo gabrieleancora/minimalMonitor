@@ -1,0 +1,6 @@
+# Build only on the development machine. Pin resolved image digest in BUILD.json.
+FROM docker.io/library/rust:1.98.1-bookworm AS build
+RUN apt-get update && apt-get install -y --no-install-recommends python3 binutils ca-certificates nginx openssl python3-h2 systemd && rm -rf /var/lib/apt/lists/*
+WORKDIR /work
+ENV CARGO_HOME=/work/.cargo CARGO_TARGET_DIR=/work/target TMPDIR=/work/.tmp
+CMD ["bash", "deploy/build/build.sh"]

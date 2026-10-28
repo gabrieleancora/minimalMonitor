@@ -175,6 +175,14 @@ pub(super) fn migrate(connection: &mut Connection, root: &Path, version: usize) 
     if version == MIGRATIONS.len() {
         return Ok(());
     }
+    if version > 0
+        && root
+            .join("recovery.db")
+            .try_exists()
+            .map_err(|_| Error::Io)?
+    {
+        return Err(Error::Conflict);
+    }
     let used = directory_bytes(root)?;
     let db = file_bytes(&root.join("monitor.db"))?;
     let working = file_bytes(&root.join("monitor.db-wal"))?
@@ -223,7 +231,7 @@ pub(super) fn apply(
     tx.commit().map_err(|_| Error::Storage)
 }
 
-fn snapshot(source: &Connection, path: &Path) -> Result<()> {
+pub(super) fn snapshot(source: &Connection, path: &Path) -> Result<()> {
     // Refuse to replace an operator's existing recovery point.
     if path.try_exists().map_err(|_| Error::Io)? {
         return Err(Error::DiskPressure);
@@ -244,6 +252,10 @@ fn snapshot(source: &Connection, path: &Path) -> Result<()> {
         }
     }
     drop(backup);
+    // Publish a standalone snapshot: readers must never need WAL sidecars.
+    target
+        .execute_batch("PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL;")
+        .map_err(|_| Error::Storage)?;
     let integrity: String = target
         .query_row("PRAGMA quick_check(1)", [], |r| r.get(0))
         .map_err(|_| Error::Storage)?;
@@ -296,6 +308,35 @@ pub(super) fn directory_bytes(root: &Path) -> Result<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn upgrade_refuses_a_second_snapshot_without_modifying_legacy_schema() {
+        let dir = tempfile::tempdir().unwrap();
+        let owner = crate::ownership::StateOwner::acquire(&dir.path().join("state")).unwrap();
+        let root = owner.root().to_path_buf();
+        drop(private_file(&root.join("monitor.db")).unwrap());
+        let mut db = Connection::open(root.join("monitor.db")).unwrap();
+        for (index, (name, sql)) in MIGRATIONS.iter().take(3).enumerate() {
+            apply(&mut db, index as i64 + 1, name, sql).unwrap();
+        }
+        snapshot(&db, &root.join("recovery.db")).unwrap();
+        drop(db);
+        drop(owner);
+        assert!(matches!(
+            crate::storage::Storage::start(crate::ownership::StateOwner::acquire(&root).unwrap())
+                .await,
+            Err(Error::Conflict)
+        ));
+        assert!(!root.join("pre-migration.db").exists());
+        let saved = Connection::open(root.join("recovery.db")).unwrap();
+        assert_eq!(inspect(&saved).unwrap(), 3);
+        let mode: String = saved
+            .pragma_query_value(None, "journal_mode", |r| r.get(0))
+            .unwrap();
+        assert_eq!(mode, "delete");
+        let db = Connection::open(root.join("monitor.db")).unwrap();
+        assert_eq!(inspect(&db).unwrap(), 3);
+    }
 
     #[tokio::test]
     async fn identity_upgrade_reserves_deleted_legacy_ids_and_existing_replay_references() {

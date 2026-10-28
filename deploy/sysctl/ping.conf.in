@@ -1,0 +1,4 @@
+# REVIEW ONLY. Replace SERVICE_GID with the fixed dedicated minimalmonitor GID.
+# Preserve any existing legitimate ping users before applying. One Linux range
+# cannot express disjoint groups: a conflict needs an owner-approved solution.
+net.ipv4.ping_group_range = SERVICE_GID SERVICE_GID

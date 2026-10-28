@@ -24,7 +24,7 @@ fn entry() -> Result<()> {
     let command = args.next().ok_or(Error::Configuration)?;
     if command == "--version" && args.next().is_none() {
         println!(
-            "minimalmonitor {} (WP-04 notifications; SQLite {})",
+            "minimalmonitor {} (SQLite {}; schema 4)",
             env!("CARGO_PKG_VERSION"),
             rusqlite::version()
         );
@@ -34,7 +34,15 @@ fn entry() -> Result<()> {
     if args.next().is_some()
         || !matches!(
             command.to_str(),
-            Some("serve" | "check-config" | "admin-bootstrap" | "admin-reset")
+            Some(
+                "serve"
+                    | "check-config"
+                    | "admin-bootstrap"
+                    | "admin-reset"
+                    | "backup"
+                    | "restore"
+                    | "restore-resume"
+            )
         )
     {
         return Err(Error::Configuration);
@@ -44,6 +52,15 @@ fn entry() -> Result<()> {
         return Ok(());
     }
     let owner = StateOwner::acquire(&config.state_dir)?;
+    if command == "backup" {
+        return minimalmonitor::storage::recovery::backup(owner);
+    }
+    if command == "restore-resume" {
+        return minimalmonitor::storage::recovery::resume(owner);
+    }
+    if command == "restore" {
+        return minimalmonitor::storage::recovery::restore(owner);
+    }
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         // Four probe calls, one sender DNS, one hash and one shutdown helper.

@@ -1,0 +1,4 @@
+# Dedicated NAS key only; substitute its public key and reviewed NAS source CIDR.
+# No shell, forwarding, PTY, environment or arbitrary file paths. SSH's account
+# must have exactly the matching cat sudo rule; no database access is granted.
+restrict,from="NAS_SOURCE_CIDR",command="sudo -n -u minimalmonitor /usr/bin/cat /var/lib/minimalmonitor/recovery.db" ssh-ed25519 NAS_PUBLIC_KEY minimalmonitor-snapshot-pull

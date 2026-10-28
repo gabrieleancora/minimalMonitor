@@ -255,3 +255,44 @@ The cap of 50 monitors is an admission safety limit, not a promised tested capac
 ## Release evidence bundle
 
 Link automated results, GUI screenshots, resource measurements, dependency/security review, Linux artifact checksum, restore rehearsal, known limitations and installation/rollback docs. Internet deployment is blocked by failed authentication, target-policy, resource-budget, TLS, non-root ping or Telegram acceptance gates. Lower priority UI improvements may be documented as follow-up only if they do not break confirmed requirements.
+
+## WP-06 deployment preparation evidence
+
+Independent [re-review (2026-10-27)](../agents/reports/WP-06-review.md#re-review-and-closure-2026-10-27) closes WP06-R1: 96 Windows/98 Debian Rust tests, ten interrupted-restore CLI cases per platform, ordinary recovery/preflight and corrected-package checks pass. The explicit resume path preserves exclusive ownership, candidate fingerprint/session checks, original main/sidecar associations, readiness, notification state and disk bounds; interrupted resume and legacy empty markers are exercised. WP-06 is accepted for scoped preparation handoff. These durable-boundary/small-fixture checks do not close production/full-size/full-release gates below. Debian formatting/clippy remain worker evidence; Windows formatting/clippy were independently repeated.
+
+Owner-assigned DevOps work and exact evidence/limitations are recorded in
+[WP-06](../agents/reports/WP-06.md); operator artifacts are outside `plan` under
+[deploy](../../deploy/README.md). This is scoped V-01/V-04/V-06/V-08/V-09/V-10
+preparation, not acceptance of a production deployment or the full release.
+
+- Windows and Debian 12 Rust 1.98.1 formatting, warning-denied clippy, locked
+  tests/build and real release CLI recovery. Preserve committed WAL data,
+  immutable standalone snapshots, the shared lock inode, exact-schema refusal,
+  damaged original/sidecars and provider cooldown; revoke restored sessions.
+  Interrupted replacement must block normal startup. Existing recovery points
+  must prevent second backup/migration snapshots. Preflight counts transient
+  restore copies without reducing the 800 MiB reserve or firm 2 GiB ceiling.
+- Debian userspace execution, bundled SQLite/runtime requirements, artifact
+  checksum/source manifest and dependency/license inventory; zero-capability
+  IPv4/IPv6 ping with only the test group and a separately denied-permission case.
+  The shared Fedora kernel is explicitly not the production kernel.
+- Isolated real Nginx 1.22.1 TLS/HTTP2, canonical proxy forwarding, authenticated
+  API, health exclusion, body/rate limits and unrelated-site canary across reload.
+  Record summed RSS with shared-page caveats. This does not assert production
+  after-reload health or close all slow-client/flood/resource cases.
+- Supported offline snapshot/restore, restricted NAS helper tests with a fake
+  SSH source, atomic no-overwrite collection/checksum/schema checks, and actual
+  previous/current binary rollback with matching-schema recovery rehearsal.
+  Live NAS transport/retention/scheduling and full-size restore/RTO remain open.
+- Full unit syntax is verified with systemd 252. The full filesystem sandbox
+  fails in nested rootless containers (`226/NAMESPACE`); preserve that failure
+  and keep production protections. Reduced lab overrides and short cgroup
+  measurements are labeled and must never be reported as full-unit success.
+- Fresh production inspection is read-only. Actual headroom/margin, narrow ping
+  enablement, full-unit production-kernel behavior, renewal, named home-target
+  DNS/TLS, live channel and NAS checks still require evidence and an assignment
+  covering any necessary production change. Failed/missing gates stay open.
+
+Local CI is the owner's choice; no GitHub Actions or external artifact upload.
+WP-07's full 24-hour/fault/retention/resource qualification is unassigned and
+unchanged. WP-06 preparation does not automatically dispatch it.

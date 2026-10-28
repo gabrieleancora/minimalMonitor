@@ -7,6 +7,12 @@ appearance. This is not a production release. See [the plan](plan/README.md),
 [WP-05 handoff](plan/agents/reports/WP-05.md) and
 [desktop/mobile review evidence](validation/wp05/README.md).
 
+WP-06 adds Debian 12 build/package tooling, scoped Nginx/systemd templates,
+offline locked backup/restore and NAS-pull preparation. See the
+[operator runbook](deploy/README.md), [WP-06 report](plan/agents/reports/WP-06.md)
+and [local validation](validation/wp06/README.md). Production integration and
+full release qualification remain open; no production changes were applied.
+
 ## Build and validate
 
 `rust-toolchain.toml` pins Rust 1.98.1; `Cargo.lock` pins the application graph.
@@ -54,6 +60,9 @@ minimalmonitor check-config config/development.toml
 minimalmonitor serve config/development.toml
 minimalmonitor admin-bootstrap config/development.toml
 minimalmonitor admin-reset config/development.toml
+minimalmonitor backup config/development.toml
+minimalmonitor restore config/development.toml
+minimalmonitor restore-resume config/development.toml
 ```
 
 `check-config` reads and validates at most 16 KiB, emits no configuration values,
@@ -211,8 +220,8 @@ preflight worst-case main/WAL growth, one supported SQLite backup and the firm
 pages can remain in WAL; count WAL/shared-memory metadata together. An existing
 `pre-migration.db` blocks replacement and requires
 operator review. There is no schema downgrade, automatic snapshot deletion or
-full VACUUM. Backup/restore deployment workflows and full resource qualification
-remain future package work.
+full VACUUM. WP-06 implements the [offline backup/restore workflow](deploy/README.md);
+full resource qualification remains outstanding.
 
 ## Telegram backend (WP-04)
 
