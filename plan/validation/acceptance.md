@@ -294,5 +294,37 @@ preparation, not acceptance of a production deployment or the full release.
   covering any necessary production change. Failed/missing gates stay open.
 
 Local CI is the owner's choice; no GitHub Actions or external artifact upload.
-WP-07's full 24-hour/fault/retention/resource qualification is unassigned and
-unchanged. WP-06 preparation does not automatically dispatch it.
+WP-07 was separately owner-assigned on 2026-10-28. Its full qualification
+requirements are unchanged. WP-06 preparation did not automatically dispatch it.
+
+## WP-07 QA/security evidence (release blocked, 2026-10-28)
+
+The [acceptance report](../agents/reports/WP-07.md) maps fresh Windows/Debian
+checks (96/98 passing Rust tests), 54 current browser checks, bounded hostile
+wire requests, real Nginx/ping/recovery checks and retained-history resource
+measurements to these gates. The [runners](../../validation/wp07/README.md)
+preserve failed fixtures and distinguish generated history from observations.
+No completed full-workload 24-hour qualification, actual filesystem ENOSPC/log
+flood, production full-sandbox/headroom/integration, live channel or NAS pass is
+claimed. Automatic approval review blocked a query that would disclose lockfile
+metadata; a separately approved whole-public-database download allowed offline
+comparison without that disclosure. It found reachable trust-anchor/verifier
+advisories (WP07-R1) plus conditional runtime advisories (WP07-R2). The pending
+soak was stopped for remediation and is recorded incomplete. The TLS findings,
+V-07 and remaining blockers prevent release; scoped passes do not accept WP-07.
+
+### Owner-authorized WP07-R1/R2 correction
+
+The owner subsequently authorized applying the fixes. The [current report](../agents/reports/WP-07.md#owner-authorized-wp07-r1r2-correction-2026-10-28)
+records the four-package patch with unchanged dependency features, **98 Windows /
+100 Debian passing Rust tests**, 54 fresh browser checks, controlled TLS/proxy/
+ping/recovery/wire checks and an offline Cargo advisory comparison with no
+matches/unresolved records in its recorded snapshot. New distrust regressions
+must fail against the old root/verifier and pass with patched dependencies;
+fresh valid keys must still verify. This scoped evidence remediates WP07-R1/R2,
+not the complete V-07/V-08/production/channel/NAS gates. Preserve the pre-fix
+assessment and use the new artifact/checksum for further qualification.
+The corrected binary's short 600-second retained-history exercise also passes:
+29.42 MiB peak RSS, 25.25 MiB kernel cgroup peak, no OOM/swap, all fifteen monitors
+recovered and retained backup/restore/readiness pass. Full measurements and
+exclusions are in the report; this is not a 24-hour acceptance pass.

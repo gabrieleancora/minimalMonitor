@@ -90,5 +90,6 @@ validation/**/source.tar
 # WP-06 local transfer/build evidence and Python caches.
 validation/wp06/*.tar
 validation/wp06/__pycache__/
+validation/wp07/__pycache__/
 deploy/__pycache__/
 deploy/**/__pycache__/

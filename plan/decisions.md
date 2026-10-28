@@ -1,6 +1,18 @@
 # Decisions and open questions
 
-Updated: 2026-10-27. "Proposed" is a planning baseline, not owner approval or a benchmark result.
+Updated: 2026-10-28. "Proposed" is a planning baseline, not owner approval or a benchmark result.
+
+Owner assignment update (2026-10-28): QA/security WP-07 is now assigned. The
+[acceptance report](agents/reports/WP-07.md) records completed controlled checks,
+measured resource scope and open release gates. No design/budget/retention
+decision or production authorization changes; incomplete runs remain incomplete.
+The initial offline advisory assessment identified WP07-R1/R2 and stopped its
+pending soak. The owner subsequently explicitly authorized applying the fixes:
+four existing runtime packages are patched with unchanged features and a
+tracked lockfile; behavior regressions and fresh Windows/Debian checks pass.
+The [correction evidence](agents/reports/WP-07.md#owner-authorized-wp07-r1r2-correction-2026-10-28)
+supersedes those dependency blockers for the current artifact. Full resource and
+production gates remain open; no design/budget/retention decision is weakened.
 
 ## Decision register
 

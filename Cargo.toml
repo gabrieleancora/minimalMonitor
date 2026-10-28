@@ -19,18 +19,18 @@ fs2 = "=0.4.3"
 hyper = { version = "=1.12.0", default-features = false, features = ["server", "client", "http1"] }
 http-body-util = { version = "=0.1.5", default-features = false }
 tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
-webpki-roots = { version = "=1.0.9", default-features = false }
+webpki-roots = { version = "=1.0.10", default-features = false }
 serde_json = "=1.0.151"
 hyper-util = { version = "=0.1.21", default-features = false, features = ["tokio"] }
 rusqlite = { version = "=0.40.2", default-features = false, features = ["bundled", "hooks", "backup", "limits"] }
 serde = { version = "1.0", features = ["derive"] }
-tokio = { version = "=1.53.2", default-features = false, features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal", "io-util"] }
+tokio = { version = "=1.53.3", default-features = false, features = ["rt-multi-thread", "macros", "net", "sync", "time", "signal", "io-util"] }
 toml = { version = "=1.1.4", default-features = false, features = ["parse", "serde"] }
 tower = { version = "0.5", default-features = false, features = ["util"] }
 url = "=2.5.8"
 
 [dev-dependencies]
-tokio = { version = "=1.53.2", default-features = false, features = ["test-util"] }
+tokio = { version = "=1.53.3", default-features = false, features = ["test-util"] }
 tempfile = "=3.27.0"
 rcgen = { version = "=0.14.10", default-features = false, features = ["crypto", "ring"] }
 

@@ -5,4 +5,6 @@ validation/wp03/*.sh text eol=lf
 validation/wp05/*.sh text eol=lf
 
 validation/wp06/*.sh text eol=lf
+validation/wp07/*.sh text eol=lf
+tests/fixtures/tls-distrust/*.der -text
 deploy/**/*.sh text eol=lf

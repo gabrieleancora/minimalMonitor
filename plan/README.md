@@ -1,7 +1,15 @@
 # minimalMonitor planning workspace
 
-Status: WP-00–WP-05 accepted for scoped handoff; WP05-R1/R2/R3 closed after independent re-review; WP-06 accepted for scoped preparation handoff after WP06-R1 closure; production gates open; WP-07 unassigned; full release qualification outstanding.
-Updated: 2026-10-27.
+Status: WP-00–WP-05 accepted for scoped handoff; WP05-R1/R2/R3 closed after independent re-review; WP-06 accepted for scoped preparation handoff after WP06-R1 closure; owner-authorized WP-07 dependency corrections applied with scoped passes; outstanding resource/production qualification still blocks release.
+Updated: 2026-10-28.
+
+The owner assigned QA/security WP-07 on 2026-10-28. Its [acceptance report](agents/reports/WP-07.md) records fresh Windows/Debian/browser/security checks, controlled resource evidence, failures and open release blockers. Short or incomplete resource runs do not close the 24-hour gate; no production changes or live channel messages are authorized by this work.
+
+The owner subsequently authorized applying WP07-R1/R2 fixes. Four existing
+dependencies are patched; distrust regressions fail with the old TLS crates and
+pass with the corrected lockfile. Fresh Windows/Debian checks pass 98/100 Rust
+tests; 54 browser checks pass. See the report's current correction section for
+the new artifact; the initial package/evidence remains historical.
 
 Independent [WP-06 re-review (2026-10-27)](agents/reports/WP-06-review.md#re-review-and-closure-2026-10-27) closes WP06-R1 after passing Windows/Debian recovery regressions. WP-06 is accepted for scoped preparation handoff; WP-07 is ready for separate owner assignment. Production and full-release qualification remain open.
 
@@ -14,7 +22,7 @@ authentication/CSRF, route protection, input limits and destination policy with
 Windows/Fedora evidence. This intermediate build is not a deployable monitoring
 release. The owner assigned WP-03 on 2026-10-12; its
 [report](agents/reports/WP-03.md) covers monitoring, scheduling, persistence and
-policy validation. The [2026-10-14 re-review](agents/reports/WP-03-review.md#re-review-and-closure-2026-10-14) closes both restart-cleanup and monitor-identity findings with independent Windows/Fedora checks. WP-03 is accepted for its scoped handoff. The owner assigned WP-04 on 2026-10-14; its [report](agents/reports/WP-04.md) tracks Telegram implementation and scoped validation. The owner assigned WP-05 on 2026-10-18; its [GUI report](agents/reports/WP-05.md) records implementation and scoped evidence. WP-06 was assigned on 2026-10-26; see its [preparation and evidence report](agents/reports/WP-06.md). WP-07 remains unassigned.
+policy validation. The [2026-10-14 re-review](agents/reports/WP-03-review.md#re-review-and-closure-2026-10-14) closes both restart-cleanup and monitor-identity findings with independent Windows/Fedora checks. WP-03 is accepted for its scoped handoff. The owner assigned WP-04 on 2026-10-14; its [report](agents/reports/WP-04.md) tracks Telegram implementation and scoped validation. The owner assigned WP-05 on 2026-10-18; its [GUI report](agents/reports/WP-05.md) records implementation and scoped evidence. WP-06 was assigned on 2026-10-26; see its [preparation and evidence report](agents/reports/WP-06.md). WP-07 was separately assigned on 2026-10-28; qualification remains in progress.
 
 The [2026-10-18 WP-04 re-review](agents/reports/WP-04-review.md#re-review-and-closure-2026-10-18) closes the uncertain-claim recovery blocker after independent formatting/clippy and 91 Windows/93 Fedora passing tests. The correction adds bounded same-sender reconciliation and four deterministic regressions. WP-04 is accepted for its scoped handoff; WP-05 was subsequently assigned on 2026-10-18; see its [handoff](agents/reports/WP-05.md).
 
@@ -68,6 +76,7 @@ Probe scope, Telegram channel destination, scale, single-admin access, retention
 
 | Date | Change |
 | --- | --- |
+| 2026-10-28 | Owner assigned QA/security WP-07 and subsequently authorized its TLS/runtime dependency fixes. Current scoped checks pass with patched dependencies and distrust regressions; full resource/production qualification remains open. |
 | 2026-10-27 | Independent WP06-R1 re-review closes the interrupted-recovery blocker: 96 Windows/98 Debian Rust tests, ten CLI interruption cases per platform and package checks pass. WP-06 accepted for scoped preparation handoff; WP-07 ready for separate assignment. Production gates remain open. |
 | 2026-10-26 | Owner-assigned WP-06 supplies Debian-compatible packaging, locked offline recovery, service/proxy/ping/NAS templates, local CI and scoped evidence. Production inspection was read-only; full sandbox, host headroom, ping enablement, renewal/NAS/channel and WP-07 gates remain open. |
 | 2026-10-20 | WP-05 re-review closes WP05-R1/R2/R3. Independent formatting/clippy, 92 Windows/94 Fedora tests and 54 browser checks pass. WP-05 accepted; WP-06 ready for separate assignment; full release qualification remains outstanding. |
