@@ -41,6 +41,59 @@ or sustained memory bounds. Windows stops are forced; Linux stops use SIGTERM.
 
 ## Linux workspace and resources
 
+Additional short, development-only checks (2026-12-12):
+
+```sh
+python3 validation/wp07/measure-linux.py /path/to/tested/binary --seconds 120 --login-burst
+# The caller must first create and mount a fresh bounded disposable filesystem.
+python3 validation/wp07/enospc-linux.py /path/to/tested/binary /path/to/disposable/mount
+python3 validation/wp07/snapshot-boundary-linux.py /path/to/tested/binary 254 255 256
+```
+
+The login burst uses twelve wrong passwords and eight clients; the results do
+not replace simultaneous visible browser tabs or a full fault workload. The
+ENOSPC helper accepts only a `fuse.ext4` mount and regular backing image inside
+the fresh approved run directory, checks the 300 MiB–2 GiB filesystem bound,
+and creates a fresh named fixture without overwriting one. Mount and unmount are
+the caller's responsibility. The snapshot helper uses dropped synthetic padding
+to exercise file-size and restore-budget boundaries, not realistic history. It
+leaves its disposable case directories for inspection. See the WP-07 report for
+the exact environment, observed results and unresolved checks.
+
+The continuation adds `namespace-fault.sh`/`.py` for loopback-only mixed-protocol
+timeouts and synchronized saturation; it requires subordinate UID/GID mappings,
+`unshare`, `nft`, `ip`, and `setpriv` on the approved Linux development host.
+It changes ping permission and firewall rules only inside a verified private
+network namespace. The Python helper removes its temporary test private keys.
+Use `bash validation/wp07/namespace-fault.sh target/release/minimalmonitor`
+for staggered waves, or append `synchronized` for the saturation case.
+
+`journal-flood.sh`/`.py` uses the cached Debian root filesystem and private
+bounded tmpfs mounts to exercise the exact journal configuration; it does not
+run the production unit. `retained-recovery.py` and `retention-check.py` build
+and examine a large disposable synthetic-history fixture; `space-preflight.py`
+accepts only a mounted, bounded `fuse.ext4` image inside the test run.
+`staged-disk.py` accounts for a retained fixture, a candidate verified against
+its archive, deployment assets and synthetic journal files. These helpers leave
+generated data and failures in the ignored development evidence/work directories.
+
+`instrument-scheduler.py` only operates in a fresh `run-instrumented-*` source
+copy and makes a **non-deployable** timing build. `scheduler-starts.py` joins
+its timestamp records to persisted slots. The unit test
+`wp07_combined_notifications` runs actual scheduler/sender code with a controlled
+clock and injected outcomes; `measure-combined.sh` measures its release-profile
+executable in a temporary 128 MiB/no-swap scope. See the report for the exact
+commands, provenance, measured sample size and limitations.
+
+`visible-tabs.mjs` supervises a short remote baseline and opens two visible Edge
+windows over a strict-host-key SSH tunnel. It consumes the disposable session
+cookie from a private subprocess pipe and must not log that pipe. Run it from
+the repository root with `MM_QA_KEY_PATH` and `NODE_PATH` set to the existing
+local SSH key and bundled Playwright directory. It records only non-secret
+counts, response statuses and visibility. The remote run must already contain
+the matching `measure-linux.py`; the bridge mode is test-only and must never be
+used to expose production credentials or services.
+
 Follow [documented SSH access](../../plan/operations/linux-development.md), strict
 host-key checks and the approved root. `prepare-transfer.py` walks only explicit
 source/operator/fixture roots and normalizes text CRLF while preserving binary
@@ -140,6 +193,13 @@ an isolated offline test package under `target/`; both expected failures must
 occur. `cargo test --locked --test tls_distrust` must pass with the corrected
 application dependencies. The [fixtures](../../tests/fixtures/tls-distrust/README.md)
 are public keys only, with upstream provenance/licenses.
+
+For the owner-authorized December dependency update, run
+`python validation/wp07/dependencies-before-fix.py` with the project-local
+cache and baseline revision `95725f5` available. It builds an isolated
+old-version test package under `target/`; all three expected regressions must
+fail. The updated application's `cargo test --locked --test dependency_security`
+must pass. The snapshot comparison and current scope are in the WP-07 report.
 
 No production changes, external artifact publishing, real channel messages,
 shared tooling installation or other-agent dispatch belong to these runners.

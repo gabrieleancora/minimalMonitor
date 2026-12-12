@@ -7,6 +7,7 @@ No host configuration is installed, no production endpoint is contacted.
 """
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import hashlib
 import http.client
@@ -30,6 +31,8 @@ import time
 ap = argparse.ArgumentParser()
 ap.add_argument('binary', type=Path)
 ap.add_argument('--seconds', type=int, default=600)
+ap.add_argument('--login-burst', action='store_true', help='include a bounded concurrent failed-login burst')
+ap.add_argument('--browser-bridge', action='store_true', help='send ephemeral fixture login over a private supervisor pipe')
 args = ap.parse_args()
 assert 120 <= args.seconds <= 86400
 def interrupted(signum, frame):
@@ -266,6 +269,18 @@ try:
     thread.start()
     auth = login()
     record('actual login hash under measured cgroup')
+    if args.login_burst:
+        def failed_login(_):
+            code, headers, _ = req('/login')
+            assert code == 200
+            cookie = next(v.split(';', 1)[0] for k, v in headers if k.lower() == 'set-cookie')
+            return req('/auth/login', 'POST', {'username': 'fixture', 'password': 'controlled-wrong-password'},
+                       {'Cookie': cookie, 'X-CSRF-Token': cookie.split('=', 1)[1]})[0]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            attempts = list(pool.map(failed_login, range(12)))
+        result['failed_login_statuses'] = dict(Counter(attempts))
+        record('concurrent invalid logins reject without successful authentication',
+               set(attempts) <= {401, 429, 503} and 429 in attempts)
     for path in ['/', '/monitors/new', '/settings', '/api/v1/summary', '/api/v1/account/session', '/api/v1/incidents', '/api/v1/notifications', '/api/v1/settings/telegram']:
         code = req(path)[0]
         record('anonymous route denied ' + path, code in (303, 401))
@@ -275,6 +290,9 @@ try:
     record('oversized inbound headers rejected', req('/login', headers={'X-Padding': 'x'*20000})[0] == 431)
     status, _, body = req('/api/v1/summary', headers=auth)
     ids = [m['id'] for m in json.loads(body)['monitors']]
+    if args.browser_bridge:
+        # The paired supervisor consumes this single pipe message without logging it.
+        print('WP07_BROWSER_BRIDGE ' + json.dumps({'port': port, 'cookie': auth['Cookie']}), flush=True)
     next_poll, next_summary = 0, 0
     while time.monotonic() - measured_start < args.seconds:
         elapsed = time.monotonic() - measured_start
