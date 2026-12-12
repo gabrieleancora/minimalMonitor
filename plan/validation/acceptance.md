@@ -349,3 +349,42 @@ observation. This supersedes that requirement in earlier WP-07 evidence/review
 sections. WP07-B1 no longer blocks on test duration or missing long-run trends;
 any remaining bounded baseline/fault evidence is tracked separately. Other open
 gates remain. The ten-minute run remains ten-minute evidence, not a 24-hour pass.
+
+### Continued WP-07 local qualification (2026-12-12)
+
+The [continued report](../agents/reports/WP-07.md#continued-local-qasecurity-assignment--2026-12-12)
+records actual ENOSPC and same-process recovery on a disposable FUSE filesystem,
+bounded near-budget backup/restore and safe refusal, and a short fifteen-monitor
+baseline with a concurrent failed-login burst. A separate baseline observed two
+visible dashboard windows polling the same controlled fifteen-monitor service.
+These are partial V-04/V-07/V-08
+evidence; they do not close the combined workload, instrumented scheduler-start,
+realistic maximum-retention recovery or journal-pressure gates. D-27 remains a
+waiver, with no substitute minimum-duration requirement.
+
+The refreshed public OSV snapshot finds six Cargo advisory matches. WP07-R1/R2
+remain independently closed, but the new findings need separate triage; V-06
+and WP07-B5 remain open. A fresh Debian build has a different hash from the
+verified review archive and must not be conflated with that artifact. Production
+inspection, live Telegram and NAS remain separate authorized work.
+
+### Owner-authorized dependency update (2026-12-12)
+
+The [dependency update](../agents/reports/WP-07.md#owner-authorized-dependency-update--2026-12-12)
+replaces the affected locked versions and records zero matches in the same
+public advisory snapshot, passing regression and platform checks, and a new
+verified review archive. This is scoped candidate evidence, not independent
+acceptance or closure of the remaining workload, realistic storage, native-host
+and production gates. The prior artifact checksums remain historical.
+
+### Continued bounded local QA (2026-12-12)
+
+The [continuation](../agents/reports/WP-07.md#continued-bounded-qa-after-dependency-update--2026-12-12)
+records actual mixed-protocol timeout/recovery, synchronized saturation with
+unknown-coverage accounting, direct scheduler-start timing in a test-only
+instrumented build, combined scheduler/sender fault tests, a large retained
+backup/restore and age cleanup, low-space refusal and private-journal flooding.
+It also records the exact limitations and failed fixture attempts. These local
+checks are ready for independent assessment; they do not establish production
+systemd, filesystem overhead, host headroom, live Telegram or NAS operation.
+No additional duration requirement changes D-27.

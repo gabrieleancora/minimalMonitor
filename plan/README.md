@@ -1,5 +1,24 @@
 # minimalMonitor planning workspace
 
+Continued WP-07 local QA (2026-12-12): actual bounded ENOSPC/recovery,
+near-budget snapshot checks and a short login-pressure baseline passed in their
+documented scopes. The refreshed Cargo advisory snapshot has six matches;
+combined workload, logging/realistic storage and final artifact/security gates
+remain open. See the [continued report](agents/reports/WP-07.md#continued-local-qasecurity-assignment--2026-12-12).
+The D-27 soak waiver and separate production authorization remain unchanged.
+
+The owner subsequently authorized a [dependency update](agents/reports/WP-07.md#owner-authorized-dependency-update--2026-12-12):
+the six matches are absent from the same advisory snapshot for the updated
+candidate, whose tests and review archive are recorded there. Independent review
+and the remaining local and production qualification gates remain open.
+
+The [continued bounded QA](agents/reports/WP-07.md#continued-bounded-qa-after-dependency-update--2026-12-12)
+adds mixed-protocol timeout/recovery, synchronized coverage, direct test-build
+scheduler timing, controlled sender faults, large retained recovery, low-space
+refusal and isolated journal-limit evidence. These are ready for independent
+assessment; the full production unit, host headroom, live channel and NAS remain
+separate production-specific work.
+
 Status: WP-00–WP-05 accepted for scoped handoff; WP05-R1/R2/R3 closed after independent re-review; WP-06 accepted for scoped preparation handoff after WP06-R1 closure; WP-07 dependency corrections independently accepted; WP-07 remains incomplete and outstanding resource/production qualification blocks release.
 Updated: 2026-10-29.
 
