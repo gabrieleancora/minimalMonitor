@@ -56,7 +56,7 @@ The authoritative resource allocations are in [architecture](design/architecture
 - A dashboard refresh occurs every 15 seconds while visible; UI clearly shows last refresh.
 - Data loss during a monitor-host outage becomes unknown coverage, never fabricated success.
 - Crash recovery, disk pressure, and restart behavior are release requirements.
-- Resource targets must be measured on Linux before describing the product as suitable for the small host.
+- Resource targets must be measured on Linux before describing the product as suitable for the small host. Per owner-confirmed [D-27](decisions.md#d-27-skip-the-24-hour-pre-release-soak-confirmed-2026-10-29), the mandatory 24-hour pre-release soak is waived; sustained observation moves to live operation. Resource ceilings and pre-deployment headroom checks remain.
 
 If the monitored server and monitor share a host, power supply, or network connection, one failure can remove both. An independent external check of the monitor is a deployment recommendation; the service cannot report its own complete outage from the failed host.
 

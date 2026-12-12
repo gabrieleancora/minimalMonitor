@@ -136,3 +136,20 @@ before any later deliberate original/staging cleanup. See the correction evidenc
 in [WP-06](../agents/reports/WP-06.md#wp06-r1-correction-2026-10-27). Independent
 [re-review](../agents/reports/WP-06-review.md#re-review-and-closure-2026-10-27) closes
 WP06-R1 and accepts scoped preparation; production acceptance remains open.
+
+### Live observation after deployment (D-27)
+
+The owner waived the mandatory 24-hour pre-release soak on 2026-10-29 and chose
+to assess sustained behavior live. After an explicitly assigned deployment,
+record the deployed artifact and observe ordinary operation: process/cgroup
+memory and host headroom, CPU, disk/WAL/journal growth, dashboard responsiveness,
+check timeliness/coverage, delivery faults, restarts and OOM events. Use the
+existing acceptance thresholds and 256 MiB/2 GiB ceilings; no additional runtime
+service or fixed observation duration is required by this decision.
+
+Keep existing sites healthy and use the deployment runbook's stop/rollback
+procedure if the new service causes resource pressure or regression. Live
+observation uses normal traffic and actual incidents; it does not authorize
+intentional flooding, storage exhaustion or disruption of home targets. Record
+actual duration and limitations when reporting results. Other deployment and
+release gates remain; see [D-27](../decisions.md#d-27-skip-the-24-hour-pre-release-soak-confirmed-2026-10-29).

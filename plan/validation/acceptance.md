@@ -12,7 +12,7 @@ The [WP-00 report](../agents/reports/WP-00.md) records passing Windows/Fedora fe
 | V-04 | R-05 | Transaction rollback, migration failure, crash/restart, backup/restore, foreign keys, bounded retention, incident/outbox atomicity, aggregation idempotency |
 | V-05 | R-10, F-01–F-05 | HTTP status/TLS/timeout/DNS, TCP refusal/success, ICMP IPv4/IPv6 and permission faults; threshold/recovery/pause/edit transitions and exact availability/coverage examples |
 | V-06 | R-07 | Controlled XSS/injection/CSRF cases; forbidden/allowed private targets, metadata/link-local, rebinding, mixed DNS results, redirects, IPv4-mapped IPv6, spoofed proxy headers; no secret leaks |
-| V-07 | R-03, R-12 | Linux memory and sustained scheduler/performance qualification under baseline and fault load |
+| V-07 | R-03, R-12 | Bounded Linux memory/scheduler/performance checks under baseline and fault load; sustained live observation per D-27, with no mandatory pre-release 24-hour soak |
 | V-08 | R-03 | Actual incremental files <= 2 GiB, retention bounds, WAL pressure, full disk, log flood, backup and upgrade temporary-space preflight |
 | V-09 | R-06 | Native Windows behavior including ping adapter plus real Linux DNS/TLS/ping, permissions, signals and service lifecycle |
 | V-10 | R-07, R-12 | Dedicated Nginx integration/TLS/limits, loopback-only backend, private health routes, existing-site regression checks, WireGuard reachability, non-root ping |
@@ -228,9 +228,11 @@ qualification or V-07/V-08 resource soak. Independent release review remains.
 
 ## Resource qualification protocol
 
+[D-27](../decisions.md#d-27-skip-the-24-hour-pre-release-soak-confirmed-2026-10-29) supersedes the earlier 24-hour gate. Record it as **waived by the owner**, not passed. Long-duration trend evidence is a live follow-up rather than a pre-release prerequisite. Other bounded baseline/fault checks, resource ceilings, production headroom and operational gates below remain; destructive/flood scenarios stay on controlled development targets.
+
 Use a representative Linux environment capped to the planned service memory, with no reliance on swap. Record CPU model/count, RAM, filesystem, kernel, distribution, proxy version, release flags, trust roots and starting database size. Load generators/target simulators must run outside the measured service budget and never flood real third-party endpoints.
 
-Baseline: 15 monitors (five HTTP/HTTPS, five TCP, five ping), 60-second normal intervals, five-second deadlines, 30-second confirmation waits below the default three-failure threshold, four probe slots, two visible dashboard tabs polling every 15 seconds, one Telegram channel. Include mixed IPv4/IPv6 where the target environment supports them. Run a 24-hour soak, with representative successful TLS, synchronized pending-failure bursts and timeout phases. Generate retained-history fixtures for seven-day raw, 90-day aggregate and 180-day incident retention.
+Baseline: 15 monitors (five HTTP/HTTPS, five TCP, five ping), 60-second normal intervals, five-second deadlines, 30-second confirmation waits below the default three-failure threshold, four probe slots, two visible dashboard tabs polling every 15 seconds, one Telegram channel. Include mixed IPv4/IPv6 where the target environment supports them. Exercise representative successful TLS, synchronized pending-failure bursts and timeout phases in controlled checks. Per owner-confirmed D-27, skip the mandatory 24-hour pre-release soak and assess sustained behavior during live operation; no replacement minimum-duration test is required. Generate retained-history fixtures for seven-day raw, 90-day aggregate and 180-day incident retention.
 
 Measure process RSS, cgroup current/peak including charged cache, allocator growth trend, incremental proxy memory, CPU, scheduler delay, API p95 latency, database/WAL sizes, directory totals, queue depth and dropped/unknown slots. Report at least once per minute and at transitions. Repeated runs are justified only after meaningful changes or unexplained results.
 
@@ -328,3 +330,22 @@ The corrected binary's short 600-second retained-history exercise also passes:
 29.42 MiB peak RSS, 25.25 MiB kernel cgroup peak, no OOM/swap, all fifteen monitors
 recovered and retained backup/restore/readiness pass. Full measurements and
 exclusions are in the report; this is not a 24-hour acceptance pass.
+
+### Independent WP-07 review (2026-10-29)
+
+The [review](../agents/reports/WP-07-review.md) accepts WP07-R1/R2 remediation
+for the corrected artifact. Independent 98 Windows/100 Debian Rust tests,
+wire-security checks, Debian TLS/HTTP2/canary, Windows interrupted recovery,
+offline advisory matching and package/source verification pass. The recorded
+600-sample resource arithmetic agrees with the report, but its limited workload
+and ten-minute duration do not close V-07. B1/B2/B3/B4/B6 and the native-review
+remainder of B5 remain open. WP-07 remains incomplete and release blocked;
+no requirement, resource budget or production authorization changes.
+
+### Owner waiver after review (D-27, 2026-10-29)
+
+The owner waived the mandatory 24-hour pre-release test and chose sustained live
+observation. This supersedes that requirement in earlier WP-07 evidence/review
+sections. WP07-B1 no longer blocks on test duration or missing long-run trends;
+any remaining bounded baseline/fault evidence is tracked separately. Other open
+gates remain. The ten-minute run remains ten-minute evidence, not a 24-hour pass.

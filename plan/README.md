@@ -1,9 +1,13 @@
 # minimalMonitor planning workspace
 
-Status: WP-00–WP-05 accepted for scoped handoff; WP05-R1/R2/R3 closed after independent re-review; WP-06 accepted for scoped preparation handoff after WP06-R1 closure; owner-authorized WP-07 dependency corrections applied with scoped passes; outstanding resource/production qualification still blocks release.
-Updated: 2026-10-28.
+Status: WP-00–WP-05 accepted for scoped handoff; WP05-R1/R2/R3 closed after independent re-review; WP-06 accepted for scoped preparation handoff after WP06-R1 closure; WP-07 dependency corrections independently accepted; WP-07 remains incomplete and outstanding resource/production qualification blocks release.
+Updated: 2026-10-29.
 
-The owner assigned QA/security WP-07 on 2026-10-28. Its [acceptance report](agents/reports/WP-07.md) records fresh Windows/Debian/browser/security checks, controlled resource evidence, failures and open release blockers. Short or incomplete resource runs do not close the 24-hour gate; no production changes or live channel messages are authorized by this work.
+Owner decision [D-27](decisions.md#d-27-skip-the-24-hour-pre-release-soak-confirmed-2026-10-29): skip the mandatory 24-hour pre-release test and assess sustained behavior live. That duration is no longer a release blocker; remaining bounded checks and operational gates stay open. No deployment was performed.
+
+Independent [WP-07 review (2026-10-29)](agents/reports/WP-07-review.md) closes WP07-R1/R2 for the corrected artifact after 98 Windows/100 Debian passing tests and scoped security/proxy/package checks. Existing WP07-B1/B2/B3/B4/B6 and the native-review remainder of B5 stay open; the full package is not accepted.
+
+The owner assigned QA/security WP-07 on 2026-10-28. Its [acceptance report](agents/reports/WP-07.md) records fresh Windows/Debian/browser/security checks, controlled resource evidence, failures and open release blockers. D-27 subsequently waived the 24-hour pre-release gate in favor of sustained live observation; no production changes or live channel messages are authorized by this work.
 
 The owner subsequently authorized applying WP07-R1/R2 fixes. Four existing
 dependencies are patched; distrust regressions fail with the old TLS crates and

@@ -11,9 +11,13 @@ WP-00 was assigned by the owner on 2026-10-06, retested on Fedora on 2026-10-09,
 | WP-04 | Backend notifications | WP-02, WP-03 incident contract, D-22 | Telegram secret integration, transactional outbox, digest/order/expiry limits, 60-second transient retries, durable shared-bot 429 cooldown and visible health; V-11 evidence. Bark is deferred. |
 | WP-05 | GUI + API integration | WP-02, WP-03; WP-04 for alert settings completion | Responsive original Kuma-inspired GUI, themes, forms, charts/coverage, stale states, account and Telegram settings; V-02 evidence/screenshots. |
 | WP-06 | DevOps | WP-00/WP-01, D-14/D-20 and production environment record; completed app for final integration | Debian 12/glibc 2.36-compatible build/runtime verification, current resource headroom, release packaging, service hardening, narrow ping permission, existing Nginx/TLS integration, NAS snapshot-pull backup preparation and restore/upgrade docs; V-09/V-10 evidence. |
-| WP-07 | QA/security | WP-02 through WP-06 | Cross-component fault/security tests, 24-hour resource soak, retention and disk/backup/upgrade limits, restore rehearsal; complete acceptance report and release blockers. |
+| WP-07 | QA/security | WP-02 through WP-06 | Cross-component fault/security tests, bounded resource checks, retention and disk/backup/upgrade limits, restore rehearsal; acceptance report and release blockers. D-27 waives the 24-hour pre-release soak; sustained observation moves to live operation. |
 
-## WP-07 QA/security status (2026-10-28)
+## WP-07 QA/security status (2026-10-29)
+
+Owner decision [D-27](../decisions.md#d-27-skip-the-24-hour-pre-release-soak-confirmed-2026-10-29) waives the 24-hour pre-release soak. Sustained observation moves to live operation and does not block handoff on duration alone. B1 retains only outstanding bounded baseline/fault checks; other release gates remain. No new fixed-duration test or deployment is started by this decision.
+
+Independent [review](reports/WP-07-review.md) accepts WP07-R1/R2 remediation for the corrected artifact. No new implementation defect was established; WP-07 itself remains incomplete and release blocked by the existing qualification/integration gates. Continue B1/B2 and native dependency review before full acceptance; production/channel/NAS actions remain separately authorized work.
 
 Owner assigned WP-07. The [acceptance report](reports/WP-07.md) records actual
 controlled Windows/Debian/browser/security checks, retained-history resource
@@ -21,8 +25,8 @@ measurements, initial TLS dependency findings, failed fixtures and unrun gates.
 The owner subsequently authorized WP07-R1/R2 fixes. Patched dependencies and
 specific distrust regressions pass fresh Windows/Debian validation; current
 evidence is appended to the same report, preserving the old assessment.
-Full WP-07 qualification remains blocked, not accepted; no 24-hour pass is
-claimed. Production changes/live channel messages are outside this assignment.
+Full WP-07 qualification remains incomplete because of the other open gates;
+the 24-hour pre-release test is waived under D-27, not claimed as passed. Production changes/live channel messages are outside this assignment.
 
 ## WP-06 preparation status (2026-10-27)
 

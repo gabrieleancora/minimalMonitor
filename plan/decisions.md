@@ -1,6 +1,6 @@
 # Decisions and open questions
 
-Updated: 2026-10-28. "Proposed" is a planning baseline, not owner approval or a benchmark result.
+Updated: 2026-10-29. "Proposed" is a planning baseline, not owner approval or a benchmark result.
 
 Owner assignment update (2026-10-28): QA/security WP-07 is now assigned. The
 [acceptance report](agents/reports/WP-07.md) records completed controlled checks,
@@ -13,6 +13,10 @@ tracked lockfile; behavior regressions and fresh Windows/Debian checks pass.
 The [correction evidence](agents/reports/WP-07.md#owner-authorized-wp07-r1r2-correction-2026-10-28)
 supersedes those dependency blockers for the current artifact. Full resource and
 production gates remain open; no design/budget/retention decision is weakened.
+
+Independent review update (2026-10-29): [WP-07 review](agents/reports/WP-07-review.md) accepts the WP07-R1/R2 corrections with 98 Windows/100 Debian passing tests and verified artifact/source hashes. Remaining resource, native-dependency and production/channel/NAS gates are unchanged. WP-07 remains incomplete; this review grants no deployment authorization.
+
+Owner decision (2026-10-29): D-27 waives the 24-hour pre-release soak and moves sustained observation to live operation. This supersedes the duration requirement in the earlier WP-07 review; no test is relabeled as passed. Other resource, security and operational checks remain.
 
 ## Decision register
 
@@ -30,6 +34,7 @@ production gates remain open; no design/budget/retention decision is weakened.
 | D-10 | Confirmed | Seven days raw probes, 90 days hourly aggregates, bounded incidents; sample-based uptime with separate coverage. Incidents log do not get deleted after 90 days but remain for 180 days. |
 | D-11 | Confirmed infrastructure; proposed integration | Existing Nginx and WireGuard to the home network. Integrate a dedicated Nginx virtual host and loopback Rust listener; preserve current routing and other sites. |
 | D-12 | Budget retained; production snapshot updated | Keep the 256 MiB incremental RAM ceiling and firm 2 GiB disk limit. On 2026-10-11 the owner reports 873 MiB RAM total, only 147 MiB available, no swap, and 2.9G filesystem space available. Actual headroom and finished-app usage must be qualified before deployment; the ceiling is not a claim that 256 MiB is free. See the production environment record. |
+| D-27 | Confirmed, 2026-10-29 | Skip the mandatory 24-hour pre-release test; assess sustained behavior during live operation. No fixed live observation duration is imposed. Preserve resource ceilings and other release checks. See the D-27 section below. |
 | D-13 | Confirmed | Telegram down/recovery alerts plus dashboard incidents in the first release. |
 | D-14 | Production baseline confirmed; artifact verification outstanding | Production is Debian 12 bookworm x86_64, glibc 2.36, kernel 6.1.0-38-cloud-amd64, systemd 252 (PID 1), per owner output on 2026-10-11. See [production environment](operations/production-environment.md). The separate Fedora 44/glibc 2.43 development machine and its [workspace boundary](operations/linux-development.md) remain available. Build and execute a Debian 12-compatible artifact elsewhere; Fedora success alone does not qualify it. |
 | D-15 | Resolved by measured WP-00 experiment | Original reqwest 0.12.28 probe accepted 33 KiB headers. Owner requested Hyper: Hyper 1.12.0 HTTP/1 now sets `max_header_size(32768)`, `max_buf_size(32768)` and `max_headers(100)` with verified rustls TLS. Windows/Fedora accept an exact 32 KiB wire header block and reject one byte over, large single/cumulative/fragmented/unterminated blocks and excess header count. The 32 KiB contract was preserved; reqwest is test-only in the prototype and remains proposed for the separate Telegram sender. See [WP-00 evidence](agents/reports/WP-00.md). |
@@ -343,3 +348,24 @@ layout. The independent finding/history is preserved in the [review](agents/repo
 correction implementation/evidence is in [WP-06](agents/reports/WP-06.md#wp06-r1-correction-2026-10-27).
 Independent re-review closes WP06-R1 and accepts scoped preparation. No production
 assignment or WP-07 was started.
+
+## D-27: Skip the 24-hour pre-release soak (confirmed 2026-10-29)
+
+Owner instruction: "we skip 24h test, we can test it live".
+
+The mandatory 24-hour pre-release soak is waived. Sustained resource and
+scheduler behavior will be observed during live operation after a separately
+assigned deployment. There is no replacement minimum-duration prerequisite.
+Record the waived test as waived, not passed; retain the ten-minute measurements
+and interrupted-run evidence with their actual scope. Lack of a 24-hour result
+must no longer block release or WP-07 acceptance by itself.
+
+WP07-B1 is narrowed accordingly: remaining bounded baseline/fault checks retain
+their current evidence status, while long-duration trends move to live follow-up.
+Do not inject floods, exhaust storage or deliberately disrupt home services as
+part of that observation; controlled stress/fault work remains in development.
+The 256 MiB incremental RAM and 2 GiB disk limits, normal-load production headroom
+check, security, recovery and existing B2/B3/B4/B6/native-review gates remain.
+This decision changes validation policy; it does not report a deployment or
+start a monitoring automation. See [acceptance](validation/acceptance.md#resource-qualification-protocol)
+and [live observation](operations/deployment.md#live-observation-after-deployment-d-27).
