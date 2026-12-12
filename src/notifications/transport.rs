@@ -344,6 +344,25 @@ mod tests {
         );
     }
     #[tokio::test]
+    async fn nested_raw_value_response_remains_bounded_and_preserves_rate_limit() {
+        let mut nested = "1".to_owned();
+        for _ in 0..5 {
+            let value = format!("{}{}{}", "[".repeat(120), nested, "]".repeat(120));
+            nested = serde_json::json!({"$serde_json::private::RawValue": value}).to_string();
+        }
+        assert!(nested.len() < 65536);
+        assert_eq!(
+            wire(response(200, nested.as_bytes())).await.0,
+            Delivery::Transient
+        );
+        assert_eq!(
+            classify(429, nested.as_bytes(), 31),
+            Delivery::RateLimited {
+                retry_after_seconds: 31
+            }
+        );
+    }
+    #[tokio::test]
     async fn oversized_fixed_and_streaming_responses_and_headers_fail_boundedly() {
         let oversized = vec![b' '; 65537];
         assert_eq!(wire(response(200, &oversized)).await.0, Delivery::Transient);

@@ -69,7 +69,7 @@ fn checked(path: &Path) -> Result<Connection> {
     if migrations::file_bytes(path)? > DATABASE_BYTES {
         return Err(Error::DiskPressure);
     }
-    let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+    let mut db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|_| Error::Storage)?;
     db.busy_timeout(Duration::from_secs(2))
         .map_err(|_| Error::Storage)?;

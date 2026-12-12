@@ -491,7 +491,7 @@ mod tests {
 
     #[test]
     fn query_progress_cancels_expensive_work() {
-        let db = Connection::open_in_memory().unwrap();
+        let mut db = Connection::open_in_memory().unwrap();
         db.progress_handler(1000, Some(|| true)).unwrap();
         let result = db.query_row("WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<100000000) SELECT sum(x) FROM n", [], |r| r.get::<_, i64>(0));
         assert!(
