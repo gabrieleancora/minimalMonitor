@@ -1,5 +1,13 @@
 # minimalMonitor planning workspace
 
+**Current status (2026-12-12)** — [Independent review](agents/reports/WP-07-review.md)
+accepts local WP-07 B1/B2 and the local portion of B5 at `62e36e9`.
+Next recommended step is a separately authorized read-only VPS inspection.
+Production integration, native host review, Telegram and NAS remain open.
+Release remains blocked. D-27 still applies.
+
+## Earlier qualification updates
+
 Continued WP-07 local QA (2026-12-12): actual bounded ENOSPC/recovery,
 near-budget snapshot checks and a short login-pressure baseline passed in their
 documented scopes. The refreshed Cargo advisory snapshot has six matches;
